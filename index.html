@@ -1,0 +1,112 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Library Management</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root { --border:#e5e5e5; --muted:#777; }
+      body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; }
+      .container { max-width:780px; margin:16px auto; padding:0 12px; }
+      h1 { margin: 8px 0 14px; }
+      input, button { font-size:14px; }
+      input { padding:8px; border:1px solid #ccc; border-radius:4px; }
+      button { padding:8px 12px; border:1px solid #bbb; background:#fff; border-radius:4px; cursor:pointer; }
+      button:hover { background:#f3f3f3; }
+      .row { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+      .row input { flex:1 1 160px; min-width:160px; }
+      .list { display:grid; gap:10px; margin-top:16px; }
+      .card { display:flex; align-items:center; justify-content:space-between; border:1px solid var(--border); border-radius:6px; padding:10px 12px; background:#fafafa; }
+      .muted { color:var(--muted); font-style:italic; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div id="root"></div>
+    </div>
+
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+    <script>
+      const { useMemo, useState } = React;
+
+      function LibraryManager() {
+        const [books, setBooks] = useState([
+          { id: 1, title: "1984", author: "George Orwell" },
+          { id: 2, title: "The Great Gatsby", author: "F. Scott Fitzgerald" },
+          { id: 3, title: "To Kill a Mockingbird", author: "Harper Lee" }
+        ]);
+        const [query, setQuery] = useState("");
+        const [newTitle, setNewTitle] = useState("");
+        const [newAuthor, setNewAuthor] = useState("");
+
+        const filteredBooks = useMemo(() => {
+          const q = query.trim().toLowerCase();
+          if (!q) return books;
+          return books.filter(
+            (b) => b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q)
+          );
+        }, [books, query]);
+
+        function addBook(e) {
+          e.preventDefault();
+          const title = newTitle.trim();
+          const author = newAuthor.trim();
+          if (!title || !author) return;
+          setBooks(prev => [...prev, { id: Date.now(), title, author }]);
+          setNewTitle("");
+          setNewAuthor("");
+        }
+
+        function removeBook(id) {
+          setBooks(prev => prev.filter(b => b.id !== id));
+        }
+
+        return React.createElement(
+          React.Fragment,
+          null,
+          React.createElement("h1", null, "Library Management"),
+          React.createElement("input", {
+            value: query,
+            onChange: (e) => setQuery(e.target.value),
+            placeholder: "Search by title or author",
+            style: { width: "100%", maxWidth: 320 }
+          }),
+          React.createElement(
+            "form",
+            { onSubmit: addBook, className: "row" },
+            React.createElement("input", {
+              value: newTitle,
+              onChange: (e) => setNewTitle(e.target.value),
+              placeholder: "New book title"
+            }),
+            React.createElement("input", {
+              value: newAuthor,
+              onChange: (e) => setNewAuthor(e.target.value),
+              placeholder: "New book author"
+            }),
+            React.createElement("button", { type: "submit" }, "Add Book")
+          ),
+          React.createElement(
+            "div",
+            { className: "list" },
+            filteredBooks.length === 0
+              ? React.createElement("div", { className: "muted" }, "No books found.")
+              : filteredBooks.map((b) =>
+                  React.createElement(
+                    "div",
+                    { key: b.id, className: "card" },
+                    React.createElement("div", null, React.createElement("strong", null, b.title), " by ", b.author),
+                    React.createElement("button", { onClick: () => removeBook(b.id) }, "Remove")
+                  )
+                )
+          )
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(React.createElement(LibraryManager));
+    </script>
+  </body>
+</html>
